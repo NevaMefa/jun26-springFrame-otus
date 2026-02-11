@@ -18,12 +18,15 @@ public class CsvQuestionDao implements QuestionDao {
 
     @Override
     public List<Question> findAll() {
-        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(fileNameProvider.getTestFileName())) {
+        String fileName = fileNameProvider.getTestFileName();
+        try (InputStream inputStream = getClass().getClassLoader()
+                .getResourceAsStream(fileName)) {
             if (inputStream == null) {
-                throw new QuestionReadException("Resource not found: " + fileNameProvider.getTestFileName());
+                throw new QuestionReadException("Resource not found: " + fileName);
             }
 
-            List<QuestionDto> questionDtos = new CsvToBeanBuilder<QuestionDto>(new InputStreamReader(inputStream))
+            List<QuestionDto> questionDtos = new CsvToBeanBuilder<QuestionDto>(
+                    new InputStreamReader(inputStream))
                     .withType(QuestionDto.class)
                     .withSkipLines(1)
                     .withSeparator(';')
@@ -35,7 +38,8 @@ public class CsvQuestionDao implements QuestionDao {
                     .collect(Collectors.toList());
 
         } catch (Exception e) {
-            throw new QuestionReadException("Error reading questions from file: " + fileNameProvider.getTestFileName(), e);
+            throw new QuestionReadException(
+                    "Error reading questions from file: " + fileName, e);
         }
     }
 }
